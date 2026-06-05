@@ -1,1028 +1,1431 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
+
+// ==========================================================================
+// 20 Programming Hints for Variables (Declared outside component for static initialization)
+// ==========================================================================
+const hints = [
+  {
+    id: 1,
+    title: "Store a name (String)",
+    hintText: "Use 'let' or 'const' followed by the variable name, and assign a text string inside quotation marks (like 'Adarsh'). Print using console.log(name).",
+    defaultCode: `// Hint 1: Store a name
+let name = "Adarsh";
+console.log(name);`,
+    expectedVars: { name: "Adarsh" },
+    expectedLogs: ["Adarsh"]
+  },
+  {
+    id: 2,
+    title: "Store an age (Number)",
+    hintText: "Numbers do not require quotation marks. Assign a number value (like 25) to your variable and output it using console.log.",
+    defaultCode: `// Hint 2: Store an age
+let age = 25;
+console.log(age);`,
+    expectedVars: { age: 25 },
+    expectedLogs: ["25"]
+  },
+  {
+    id: 3,
+    title: "Store a boolean value",
+    hintText: "Booleans represent logic states and can only be true or false. Do not wrap them in quotation marks.",
+    defaultCode: `// Hint 3: Store a boolean
+let isStudent = true;
+console.log(isStudent);`,
+    expectedVars: { isStudent: true },
+    expectedLogs: ["true"]
+  },
+  {
+    id: 4,
+    title: "Modify variable values (Mutation)",
+    hintText: "Variables declared with let can be reassigned. Use the '=' assignment operator without using 'let' again to overwrite its value.",
+    defaultCode: `// Hint 4: Modify variable value
+let score = 10;
+score = 20;
+console.log(score);`,
+    expectedVars: { score: 20 },
+    expectedLogs: ["20"]
+  },
+  {
+    id: 5,
+    title: "Declare a Constant",
+    hintText: "Constants declared with 'const' cannot be updated or reassigned later. Attempting to do so will result in a TypeError.",
+    defaultCode: `// Hint 5: Declare a constant
+const PI = 3.14;
+console.log(PI);`,
+    expectedVars: { PI: 3.14 },
+    expectedLogs: ["3.14"]
+  },
+  {
+    id: 6,
+    title: "Basic Operations (Addition)",
+    hintText: "Perform mathematical calculations directly in your declarations. Add two variables using the '+' operator.",
+    defaultCode: `// Hint 6: Add variables
+let a = 10;
+let b = 20;
+let sum = a + b;
+console.log(sum);`,
+    expectedVars: { a: 10, b: 20, sum: 30 },
+    expectedLogs: ["30"]
+  },
+  {
+    id: 7,
+    title: "String Concatenation",
+    hintText: "Use the '+' operator to join text strings. Combining 'Java' and 'Script' results in the single word 'JavaScript'.",
+    defaultCode: `// Hint 7: Concatenate strings
+let first = "Java";
+let second = "Script";
+let language = first + second;
+console.log(language);`,
+    expectedVars: { first: "Java", second: "Script", language: "JavaScript" },
+    expectedLogs: ["JavaScript"]
+  },
+  {
+    id: 8,
+    title: "Template Literals",
+    hintText: "Template literals use backticks (\`) instead of double quotes, allowing you to interpolate variables directly using \${variableName}.",
+    defaultCode: `// Hint 8: Template literals
+let name = "Adarsh";
+let greeting = \`Hello, \${name}\`;
+console.log(greeting);`,
+    expectedVars: { name: "Adarsh", greeting: "Hello, Adarsh" },
+    expectedLogs: ["Hello, Adarsh"]
+  },
+  {
+    id: 9,
+    title: "Null and Undefined",
+    hintText: "Null represents the intentional absence of a value. Undefined represents a variable that has been declared but not assigned any value.",
+    defaultCode: `// Hint 9: Null and Undefined
+let emptyValue = null;
+let notDefined;
+console.log(emptyValue, notDefined);`,
+    expectedVars: { emptyValue: null, notDefined: undefined },
+    expectedLogs: ["null undefined"]
+  },
+  {
+    id: 10,
+    title: "Dynamic Typing",
+    hintText: "JavaScript is dynamically typed. The same variable can change data types from storing a text string to storing a number.",
+    defaultCode: `// Hint 10: Dynamic typing
+let val = "text";
+val = 100;
+console.log(val);`,
+    expectedVars: { val: 100 },
+    expectedLogs: ["100"]
+  },
+  {
+    id: 11,
+    title: "Subtraction Operation",
+    hintText: "Subtract one variable from another using the '-' minus operator to find the difference between values.",
+    defaultCode: `// Hint 11: Subtract variables
+let x = 50;
+let y = 15;
+let difference = x - y;
+console.log(difference);`,
+    expectedVars: { x: 50, y: 15, difference: 35 },
+    expectedLogs: ["35"]
+  },
+  {
+    id: 12,
+    title: "Multiplication Operation",
+    hintText: "Calculate products using the '*' asterisk multiplication operator on variables and numbers.",
+    defaultCode: `// Hint 12: Multiply variables
+let p = 6;
+let q = 8;
+let product = p * q;
+console.log(product);`,
+    expectedVars: { p: 6, q: 8, product: 48 },
+    expectedLogs: ["48"]
+  },
+  {
+    id: 13,
+    title: "Division Operation",
+    hintText: "Divide numbers using the '/' forward-slash division operator to get quotients.",
+    defaultCode: `// Hint 13: Divide variables
+let dividend = 100;
+let divisor = 4;
+let quotient = dividend / divisor;
+console.log(quotient);`,
+    expectedVars: { dividend: 100, divisor: 4, quotient: 25 },
+    expectedLogs: ["25"]
+  },
+  {
+    id: 14,
+    title: "Modulo (Remainder) Operator",
+    hintText: "The '%' modulo operator computes the remainder of an integer division.",
+    defaultCode: `// Hint 14: Modulo check
+let num = 17;
+let divisor = 5;
+let remainder = num % divisor;
+console.log(remainder);`,
+    expectedVars: { num: 17, divisor: 5, remainder: 2 },
+    expectedLogs: ["2"]
+  },
+  {
+    id: 15,
+    title: "Exponentiation (Power)",
+    hintText: "Compute mathematical powers using the '**' exponentiation operator (e.g. 2 ** 3 calculations).",
+    defaultCode: `// Hint 15: Exponent calculation
+let base = 2;
+let exponent = 3;
+let power = base ** exponent;
+console.log(power);`,
+    expectedVars: { base: 2, exponent: 3, power: 8 },
+    expectedLogs: ["8"]
+  },
+  {
+    id: 16,
+    title: "Increment Operator (++)",
+    hintText: "The '++' increment operator increases the numeric value stored in a variable by exactly 1.",
+    defaultCode: `// Hint 16: Increment value
+let count = 5;
+count++;
+console.log(count);`,
+    expectedVars: { count: 6 },
+    expectedLogs: ["6"]
+  },
+  {
+    id: 17,
+    title: "Decrement Operator (--)",
+    hintText: "The '--' decrement operator decreases the numeric value stored in a variable by exactly 1.",
+    defaultCode: `// Hint 17: Decrement value
+let lives = 3;
+lives--;
+console.log(lives);`,
+    expectedVars: { lives: 2 },
+    expectedLogs: ["2"]
+  },
+  {
+    id: 18,
+    title: "Compound Addition (+=)",
+    hintText: "The '+=' compound assignment operator adds a value to a variable and reassigns the sum back to the variable.",
+    defaultCode: `// Hint 18: Shorthand addition
+let balance = 100;
+balance += 50;
+console.log(balance);`,
+    expectedVars: { balance: 150 },
+    expectedLogs: ["150"]
+  },
+  {
+    id: 19,
+    title: "Compound Multiplication (*=)",
+    hintText: "The '*=' compound assignment operator multiplies a variable's value and reassigns the product.",
+    defaultCode: `// Hint 19: Shorthand multiplication
+let factor = 5;
+factor *= 4;
+console.log(factor);`,
+    expectedVars: { factor: 20 },
+    expectedLogs: ["20"]
+  },
+  {
+    id: 20,
+    title: "Checking Types (typeof)",
+    hintText: "Use the 'typeof' keyword to inspect the current data type (like 'string', 'number', or 'boolean') of a variable.",
+    defaultCode: `// Hint 20: Check data type
+let text = "WebMind";
+let type = typeof text;
+console.log(type);`,
+    expectedVars: { text: "WebMind", type: "string" },
+    expectedLogs: ["string"]
+  }
+];
+
+// ==========================================================================
+// 20 New Coding Challenges (Name Only list with correct solution code & test parameters)
+// ==========================================================================
+const challenges = [
+  {
+    id: 1,
+    title: "Store a country name",
+    task: "Declare a variable named 'country' with the string value 'India', and print it using console.log.",
+    correctCode: `// Solution Code
+let country = "India";
+console.log(country);`,
+    expectedVars: { country: "India" },
+    expectedLogs: ["India"]
+  },
+  {
+    id: 2,
+    title: "Store a user email",
+    task: "Declare a variable named 'email' with the string value 'user@example.com', and print it using console.log.",
+    correctCode: `// Solution Code
+let email = "user@example.com";
+console.log(email);`,
+    expectedVars: { email: "user@example.com" },
+    expectedLogs: ["user@example.com"]
+  },
+  {
+    id: 3,
+    title: "Store a phone number",
+    task: "Declare a variable named 'phone' with the string value '1234567890', and print it using console.log.",
+    correctCode: `// Solution Code
+let phone = "1234567890";
+console.log(phone);`,
+    expectedVars: { phone: "1234567890" },
+    expectedLogs: ["1234567890"]
+  },
+  {
+    id: 4,
+    title: "Store login status",
+    task: "Declare a variable named 'isLoggedIn' with the boolean value true, and print it using console.log.",
+    correctCode: `// Solution Code
+let isLoggedIn = true;
+console.log(isLoggedIn);`,
+    expectedVars: { isLoggedIn: true },
+    expectedLogs: ["true"]
+  },
+  {
+    id: 5,
+    title: "Store price of an item",
+    task: "Declare a variable named 'price' with the number value 99.99, and print it using console.log.",
+    correctCode: `// Solution Code
+let price = 99.99;
+console.log(price);`,
+    expectedVars: { price: 99.99 },
+    expectedLogs: ["99.99"]
+  },
+  {
+    id: 6,
+    title: "Store user score",
+    task: "Declare a variable named 'score' with the number value 0, and print it using console.log.",
+    correctCode: `// Solution Code
+let score = 0;
+console.log(score);`,
+    expectedVars: { score: 0 },
+    expectedLogs: ["0"]
+  },
+  {
+    id: 7,
+    title: "Calculate area of square",
+    task: "Declare 'side' = 5. Calculate area by multiplying side by side into a variable named 'area', and print it.",
+    correctCode: `// Solution Code
+let side = 5;
+let area = side * side;
+console.log(area);`,
+    expectedVars: { side: 5, area: 25 },
+    expectedLogs: ["25"]
+  },
+  {
+    id: 8,
+    title: "Convert celsius to fahrenheit",
+    task: "Declare 'celsius' = 30. Calculate 'fahrenheit' using formula (celsius * 9/5) + 32, and print 'fahrenheit'.",
+    correctCode: `// Solution Code
+let celsius = 30;
+let fahrenheit = (celsius * 9/5) + 32;
+console.log(fahrenheit);`,
+    expectedVars: { celsius: 30, fahrenheit: 86 },
+    expectedLogs: ["86"]
+  },
+  {
+    id: 9,
+    title: "Calculate rectangle perimeter",
+    task: "Declare 'length' = 10 and 'width' = 5. Store perimeter as 2 * (length + width) in a variable named 'perimeter', and print it.",
+    correctCode: `// Solution Code
+let length = 10;
+let width = 5;
+let perimeter = 2 * (length + width);
+console.log(perimeter);`,
+    expectedVars: { length: 10, width: 5, perimeter: 30 },
+    expectedLogs: ["30"]
+  },
+  {
+    id: 10,
+    title: "Store product discount",
+    task: "Declare a variable named 'discount' with the number value 0.15, and print it using console.log.",
+    correctCode: `// Solution Code
+let discount = 0.15;
+console.log(discount);`,
+    expectedVars: { discount: 0.15 },
+    expectedLogs: ["0.15"]
+  },
+  {
+    id: 11,
+    title: "Calculate compound interest",
+    task: "Declare 'principal' = 1000, 'rate' = 0.05, 'time' = 2. Store interest as principal * rate * time in 'interest', and log it.",
+    correctCode: `// Solution Code
+let principal = 1000;
+let rate = 0.05;
+let time = 2;
+let interest = principal * rate * time;
+console.log(interest);`,
+    expectedVars: { principal: 1000, rate: 0.05, time: 2, interest: 100 },
+    expectedLogs: ["100"]
+  },
+  {
+    id: 12,
+    title: "Store a user display name",
+    task: "Declare a variable named 'displayName' with the string value 'Adarsh K M', and print it using console.log.",
+    correctCode: `// Solution Code
+let displayName = "Adarsh K M";
+console.log(displayName);`,
+    expectedVars: { displayName: "Adarsh K M" },
+    expectedLogs: ["Adarsh K M"]
+  },
+  {
+    id: 13,
+    title: "Store registration year",
+    task: "Declare a constant named 'year' with the number value 2026, and print it using console.log.",
+    correctCode: `// Solution Code
+const year = 2026;
+console.log(year);`,
+    expectedVars: { year: 2026 },
+    expectedLogs: ["2026"]
+  },
+  {
+    id: 14,
+    title: "Combine first and last name",
+    task: "Declare 'firstName' = 'Adarsh', 'lastName' = 'KM'. Concatenate with a space in 'fullName', and print it.",
+    correctCode: `// Solution Code
+let firstName = "Adarsh";
+let lastName = "KM";
+let fullName = firstName + " " + lastName;
+console.log(fullName);`,
+    expectedVars: { firstName: "Adarsh", lastName: "KM", fullName: "Adarsh KM" },
+    expectedLogs: ["Adarsh KM"]
+  },
+  {
+    id: 15,
+    title: "Check account balance after debit",
+    task: "Declare 'balance' = 500, then subtract 100 using compound subtraction (-=). Print the final balance.",
+    correctCode: `// Solution Code
+let balance = 500;
+balance -= 100;
+console.log(balance);`,
+    expectedVars: { balance: 400 },
+    expectedLogs: ["400"]
+  },
+  {
+    id: 16,
+    title: "Store user age in days",
+    task: "Declare 'ageYears' = 25. Store 'ageDays' as ageYears * 365, and print 'ageDays'.",
+    correctCode: `// Solution Code
+let ageYears = 25;
+let ageDays = ageYears * 365;
+console.log(ageDays);`,
+    expectedVars: { ageYears: 25, ageDays: 9125 },
+    expectedLogs: ["9125"]
+  },
+  {
+    id: 17,
+    title: "Calculate price with tax",
+    task: "Declare 'basePrice' = 200, 'tax' = basePrice * 0.18. Store 'totalPrice' = basePrice + tax, and print it.",
+    correctCode: `// Solution Code
+let basePrice = 200;
+let tax = basePrice * 0.18;
+let totalPrice = basePrice + tax;
+console.log(totalPrice);`,
+    expectedVars: { basePrice: 200, tax: 36, totalPrice: 236 },
+    expectedLogs: ["236"]
+  },
+  {
+    id: 18,
+    title: "Store average of three numbers",
+    task: "Declare 'num1'=10, 'num2'=20, 'num3'=30. Compute average in 'average', and print 'average'.",
+    correctCode: `// Solution Code
+let num1 = 10;
+let num2 = 20;
+let num3 = 30;
+let average = (num1 + num2 + num3) / 3;
+console.log(average);`,
+    expectedVars: { num1: 10, num2: 20, num3: 30, average: 20 },
+    expectedLogs: ["20"]
+  },
+  {
+    id: 19,
+    title: "Store remainder of division",
+    task: "Declare 'left' = 23, 'right' = 4. Calculate division remainder using % in a variable named 'remainder', and log it.",
+    correctCode: `// Solution Code
+let left = 23;
+let right = 4;
+let remainder = left % right;
+console.log(remainder);`,
+    expectedVars: { left: 23, right: 4, remainder: 3 },
+    expectedLogs: ["3"]
+  },
+  {
+    id: 20,
+    title: "Convert kilometers to meters",
+    task: "Declare 'km' = 5. Calculate 'meters' as km * 1000, and print 'meters'.",
+    correctCode: `// Solution Code
+let km = 5;
+let meters = km * 1000;
+console.log(meters);`,
+    expectedVars: { km: 5, meters: 5000 },
+    expectedLogs: ["5000"]
+  }
+];
 
 function App() {
-  // Topics array holding all 20 essential JavaScript topics for MERN
-  const topics = [
-    {
-      id: 1,
-      title: "Variables",
-      duration: "4 mins",
-      description: "Learn how to store data using modern let and const declarations, and understand variable scoping.",
-      content: (
-        <>
-          <p>Variables are containers for storing data. In modern JavaScript, we declare variables using <code>let</code> and <code>const</code>.</p>
-          <h2>let vs const</h2>
-          <ul>
-            <li><code>const</code>: Declares a block-scoped variable whose value <strong>cannot</strong> be reassigned. Use this by default.</li>
-            <li><code>let</code>: Declares a block-scoped variable whose value <strong>can</strong> be reassigned.</li>
-          </ul>
-          <div className="code-container">
-            <div className="code-header"><span className="code-lang">javascript</span></div>
-            <pre className="code-block">
-              <span className="token-keyword">const</span> name = <span className="token-string">"Adarsh"</span>; <span className="token-comment">// Cannot be changed</span>{"\n"}
-              <span className="token-keyword">let</span> score = <span className="token-number">10</span>;{"\n"}
-              score = <span className="token-number">15</span>; <span className="token-comment">// Valid</span>
-            </pre>
-          </div>
-        </>
-      ),
-      defaultCode: `const username = "Adarsh";
-let loginAttempts = 3;
-loginAttempts = 4;
+  // ==========================================================================
+  // Interactive Intro Playground state
+  // ==========================================================================
+  const [consoleCode, setConsoleCode] = useState(`let name = "Adarsh";
+console.log("Hello " + name);`);
+  const [consoleOutput, setConsoleOutput] = useState('// Click "Run Code" to view output');
 
-console.log("User:", username);
-console.log("Attempts:", loginAttempts);`,
-      quiz: {
-        question: "Which keyword is used to declare a variable that cannot be reassigned?",
-        options: ["var", "let", "const", "declare"],
-        answerIndex: 2,
-        explanation: "Variables declared with 'const' create a read-only reference. They cannot be reassigned later in the program."
-      }
-    },
-    {
-      id: 2,
-      title: "Data Types",
-      duration: "5 mins",
-      description: "Explore the standard primitive types and object types in JavaScript.",
-      content: (
-        <>
-          <p>JavaScript variables can hold different data types. They are divided into two main categories: Primitives and Objects.</p>
-          <h2>Primitives</h2>
-          <ul>
-            <li><strong>String:</strong> Textual data, e.g., <code>"Hello"</code></li>
-            <li><strong>Number:</strong> Integers or decimals, e.g., <code>42</code> or <code>3.14</code></li>
-            <li><strong>Boolean:</strong> <code>true</code> or <code>false</code></li>
-            <li><strong>Undefined:</strong> Declared variables without assigned values.</li>
-            <li><strong>Null:</strong> Intentional representation of an empty value.</li>
-          </ul>
-          <h2>Objects</h2>
-          <p>Collections of related key-value properties or arrays of values.</p>
-        </>
-      ),
-      defaultCode: `const title = "MERN Course";
-const price = 49.99;
-const isFree = false;
-const tags = ["React", "Node"];
-
-console.log(typeof title);  // string
-console.log(typeof price);  // number
-console.log(typeof isFree); // boolean`,
-      quiz: {
-        question: "What does the expression 'typeof null' evaluate to in JavaScript?",
-        options: ["'null'", "'undefined'", "'object'", "'string'"],
-        answerIndex: 2,
-        explanation: "Due to a historical bug in JavaScript, 'typeof null' evaluates to 'object'. This behavior remains for backward compatibility."
-      }
-    },
-    {
-      id: 3,
-      title: "Operators",
-      duration: "4 mins",
-      description: "Learn about arithmetic, assignment, comparison, and logical operators.",
-      content: (
-        <>
-          <p>Operators perform calculations or logic checks. Key operators include:</p>
-          <h2>Comparison Operators</h2>
-          <ul>
-            <li><code>===</code>: Strict equality (checks value and type). Always use this.</li>
-            <li><code>!==</code>: Strict inequality.</li>
-          </ul>
-          <h2>Logical Operators</h2>
-          <ul>
-            <li><code>&&</code> (Logical AND): True if both sides are true.</li>
-            <li><code>||</code> (Logical OR): True if at least one side is true.</li>
-            <li><code>!</code> (Logical NOT): Inverts boolean state.</li>
-          </ul>
-        </>
-      ),
-      defaultCode: `const points = 80;
-const isMember = true;
-
-const approved = points >= 75 && isMember;
-console.log("Membership approved:", approved);`,
-      quiz: {
-        question: "Which operator checks both value and type for strict equality?",
-        options: ["=", "==", "===", "!=="],
-        answerIndex: 2,
-        explanation: "The triple equals (===) compares both the value and the datatype. It does not perform implicit type conversion."
-      }
-    },
-    {
-      id: 4,
-      title: "Conditions",
-      duration: "5 mins",
-      description: "Control program flow using if-else blocks, ternary operators, and switch statements.",
-      content: (
-        <>
-          <p>Conditional statements control code execution based on decisions.</p>
-          <h2>If / Else Statements</h2>
-          <p>Allows routing code based on boolean checks.</p>
-          <h2>Ternary Operator (Shorthand)</h2>
-          <p>A concise alternative to if-else statements: <code>condition ? ifTrue : ifFalse</code>.</p>
-          <div className="code-container">
-            <div className="code-header"><span className="code-lang">javascript</span></div>
-            <pre className="code-block">
-              <span className="token-keyword">const</span> age = <span className="token-number">20</span>;{"\n"}
-              <span className="token-keyword">const</span> status = age &gt;= <span className="token-number">18</span> ? <span className="token-string">"Adult"</span> : <span className="token-string">"Minor"</span>;
-            </pre>
-          </div>
-        </>
-      ),
-      defaultCode: `const points = 92;
-let grade = "";
-
-if (points >= 90) {
-  grade = "A";
-} else if (points >= 80) {
-  grade = "B";
-} else {
-  grade = "C";
-}
-
-console.log("Grade:", grade);
-
-// Ternary shorthand:
-const result = points >= 50 ? "Pass" : "Fail";
-console.log("Status:", result);`,
-      quiz: {
-        question: "What is the ternary shorthand syntax for conditional assignment?",
-        options: [
-          "if (cond) { value1 } else { value2 }",
-          "cond ? value1 : value2",
-          "cond ?? value1 : value2",
-          "switch(cond) { case value1: ... }"
-        ],
-        answerIndex: 1,
-        explanation: "The ternary operator is written as: condition ? expressionIfTrue : expressionIfFalse."
-      }
-    },
-    {
-      id: 5,
-      title: "Loops",
-      duration: "5 mins",
-      description: "Execute code blocks repeatedly using for and while loops.",
-      content: (
-        <>
-          <p>Loops allow you to execute a block of code multiple times.</p>
-          <h2>For Loops</h2>
-          <p>Ideal when you know how many times the loop should run in advance.</p>
-          <h2>While Loops</h2>
-          <p>Runs as long as a specified condition remains true.</p>
-          <div className="code-container">
-            <div className="code-header"><span className="code-lang">javascript</span></div>
-            <pre className="code-block">
-              <span className="token-keyword">for</span> (<span className="token-keyword">let</span> i = <span className="token-number">0</span>; i &lt; <span className="token-number">5</span>; i++) {"{"}{"\n"}
-              {"  "}<span className="token-function">console.log</span>(i);{"\n"}
-              {"}"}
-            </pre>
-          </div>
-        </>
-      ),
-      defaultCode: `console.log("For loop values:");
-for (let i = 1; i <= 3; i++) {
-  console.log("Count:", i);
-}
-
-console.log("While loop values:");
-let count = 3;
-while (count > 0) {
-  console.log("Countdown:", count);
-  count--;
-}`,
-      quiz: {
-        question: "Which block-scoped variable is commonly initialized within a for loop header?",
-        options: ["var", "const", "let", "def"],
-        answerIndex: 2,
-        explanation: "The 'let' keyword is used since the loop counter variable needs to increment or decrement (change value) on each iteration."
-      }
-    },
-    {
-      id: 6,
-      title: "Functions",
-      duration: "6 mins",
-      description: "Declare reusable procedures, pass parameters, return values, and use arrow syntax.",
-      content: (
-        <>
-          <p>Functions are building blocks that bundle reusable code tasks.</p>
-          <h2>Declaring vs Calling</h2>
-          <p>A function is defined with parameters, and executed by calling it with arguments.</p>
-          <h2>Arrow Functions (Modern ES6)</h2>
-          <p>Shorter syntax frequently used in React and Node.js callback handlers.</p>
-          <div className="code-container">
-            <div className="code-header"><span className="code-lang">javascript</span></div>
-            <pre className="code-block">
-              <span className="token-comment">// Standard declaration</span>{"\n"}
-              <span className="token-keyword">function</span> <span className="token-function">greet</span>(name) {"{"}{"\n"}
-              {"  "}<span className="token-keyword">return</span> <span className="token-string">`Hello, \${name}`</span>;{"\n"}
-              {"}"}{"\n\n"}
-              <span className="token-comment">// ES6 Arrow function</span>{"\n"}
-              <span className="token-keyword">const</span> <span className="token-function">add</span> = (a, b) =&gt; a + b;
-            </pre>
-          </div>
-        </>
-      ),
-      defaultCode: `// Declaring functions
-const doubleValue = (num) => {
-  return num * 2;
-};
-
-const value = doubleValue(10);
-console.log("Result:", value);`,
-      quiz: {
-        question: "What is the ES6 arrow function equivalent of: function square(x) { return x * x; }?",
-        options: [
-          "const square = x => x * x;",
-          "const square = x => { x * x };",
-          "const square(x) = x * x;",
-          "function square = x => x * x;"
-        ],
-        answerIndex: 0,
-        explanation: "Arrow functions with single arguments and single-line return statements omit parentheses and curly braces: 'const square = x => x * x;'."
-      }
-    },
-    {
-      id: 7,
-      title: "Arrays",
-      duration: "4 mins",
-      description: "Create index-based list variables and learn basic array index access rules.",
-      content: (
-        <>
-          <p>An Array is an ordered list of values. Indexes start at <code>0</code>.</p>
-          <h2>Accessing Elements</h2>
-          <p>Read or edit array values using square brackets containing the index.</p>
-          <div className="code-container">
-            <div className="code-header"><span className="code-lang">javascript</span></div>
-            <pre className="code-block">
-              <span className="token-keyword">const</span> list = [<span className="token-string">"Apple"</span>, <span className="token-string">"Banana"</span>];{"\n"}
-              <span className="token-function">console.log</span>(list[<span className="token-number">0</span>]); <span className="token-comment">// "Apple"</span>{"\n"}
-              <span className="token-function">console.log</span>(list.length); <span className="token-comment">// 2</span>
-            </pre>
-          </div>
-        </>
-      ),
-      defaultCode: `const items = ["React", "Express", "Node"];
-console.log("Array length:", items.length);
-console.log("First element:", items[0]);
-
-// Overwriting values
-items[1] = "MongoDB";
-console.log("Modified list:", items);`,
-      quiz: {
-        question: "What is the index of the first element in any JavaScript array?",
-        options: ["-1", "0", "1", "null"],
-        answerIndex: 1,
-        explanation: "JavaScript arrays are zero-indexed, meaning the first item is accessed at index 0."
-      }
-    },
-    {
-      id: 8,
-      title: "Objects",
-      duration: "5 mins",
-      description: "Group variables as key-value pairs and access values via dot and bracket notation.",
-      content: (
-        <>
-          <p>Objects let you store collections of structured data in key-value format.</p>
-          <h2>Access Methods</h2>
-          <ul>
-            <li><strong>Dot Notation:</strong> <code>object.key</code> (Standard way).</li>
-            <li><strong>Bracket Notation:</strong> <code>object["key"]</code> (Required if key contains spaces or is a variable).</li>
-          </ul>
-        </>
-      ),
-      defaultCode: `const profile = {
-  username: "Adarsh",
-  followers: 500,
-  skills: ["MERN", "DevOps"]
-};
-
-console.log("Username:", profile.username);
-console.log("First Skill:", profile.skills[0]);
-
-// Modifying object properties
-profile.followers = 501;
-console.log("Updated followers:", profile.followers);`,
-      quiz: {
-        question: "Which notation is used to access an object property when the key is stored inside a variable?",
-        options: ["Dot notation (object.key)", "Bracket notation (object[key])", "Colon notation (object:key)", "Arrow notation (object->key)"],
-        answerIndex: 1,
-        explanation: "Bracket notation resolves expressions or variable values to query the property key: object[variableName]."
-      }
-    },
-    {
-      id: 9,
-      title: "String Methods",
-      duration: "4 mins",
-      description: "Manipulate text data using helper methods like slice, replace, and case converters.",
-      content: (
-        <>
-          <p>Strings have built-in functions for matching, querying, or slicing text contents.</p>
-          <h2>Common Methods</h2>
-          <ul>
-            <li><code>.toUpperCase()</code> / <code>.toLowerCase()</code>: Changes capitalization.</li>
-            <li><code>.slice(start, end)</code>: Extracts a portion of a string.</li>
-            <li><code>.includes(searchTerm)</code>: Checks if a string contains another string.</li>
-          </ul>
-        </>
-      ),
-      defaultCode: `const phrase = "Learning MERN stack! ";
-
-console.log(phrase.trim()); // Removes outer spaces
-console.log(phrase.toUpperCase());
-console.log(phrase.includes("MERN")); // true
-console.log(phrase.replace("MERN", "Fullstack"));`,
-      quiz: {
-        question: "Which string method checks if a substring exists inside another string, returning a boolean?",
-        options: [".indexOf()", ".slice()", ".includes()", ".search()"],
-        answerIndex: 2,
-        explanation: "The '.includes()' method returns true or false if the query string is found within the parent string."
-      }
-    },
-    {
-      id: 10,
-      title: "Array Methods",
-      duration: "6 mins",
-      description: "Unlock advanced collection helpers like map, filter, and reduce.",
-      content: (
-        <>
-          <p>Array methods allow you to loop through, transform, or calculate collection lists in a single expression.</p>
-          <h2>Core Iteration Helpers</h2>
-          <ul>
-            <li><code>.map()</code>: Creates a new array by applying a function to each item. Very common in React.</li>
-            <li><code>.filter()</code>: Creates a new array containing only items that match a conditional check.</li>
-            <li><code>.forEach()</code>: Executes a function for each item in the array without returning a new one.</li>
-          </ul>
-        </>
-      ),
-      defaultCode: `const numbers = [1, 2, 3, 4, 5];
-
-// Multiply all numbers by 2
-const doubled = numbers.map(num => num * 2);
-console.log("Doubled:", doubled);
-
-// Keep only values greater than 3
-const filtered = numbers.filter(num => num > 3);
-console.log("Filtered:", filtered);`,
-      quiz: {
-        question: "Which array method returns a new array with transformed elements?",
-        options: [".filter()", ".forEach()", ".map()", ".reduce()"],
-        answerIndex: 2,
-        explanation: "The '.map()' method loops through each item, modifies it using a callback function, and returns a new array with the same length."
-      }
-    },
-    {
-      id: 11,
-      title: "DOM",
-      duration: "5 mins",
-      description: "Understand the Document Object Model tree structure, and select/edit elements.",
-      content: (
-        <>
-          <p>The Document Object Model (DOM) is the browser's representation of your HTML page. JavaScript uses it to select and change HTML elements dynamically.</p>
-          <h2>DOM Queries</h2>
-          <ul>
-            <li><code>document.querySelector(selector)</code>: Selects the first matching HTML element.</li>
-            <li><code>document.querySelectorAll(selector)</code>: Selects all matching HTML elements as a NodeList.</li>
-          </ul>
-        </>
-      ),
-      defaultCode: `// Simulation of standard DOM element properties
-const mockElement = {
-  id: "header",
-  textContent: "Old Title",
-  style: { color: "black" }
-};
-
-console.log("Original text:", mockElement.textContent);
-
-// Editing properties
-mockElement.textContent = "New React Title";
-mockElement.style.color = "blue";
-
-console.log("Modified text:", mockElement.textContent);
-console.log("Modified color:", mockElement.style.color);`,
-      quiz: {
-        question: "Which document method returns the first element matching a CSS selector?",
-        options: ["getElementById", "querySelector", "querySelectorAll", "getElementsByClassName"],
-        answerIndex: 1,
-        explanation: "The querySelector() method takes any CSS-style selector and returns the first element it matches."
-      }
-    },
-    {
-      id: 12,
-      title: "Events",
-      duration: "5 mins",
-      description: "Listen to user mouse clicks, keyboard presses, and form updates.",
-      content: (
-        <>
-          <p>Events represent actions on a page (like a user clicking a button). We register triggers using event listeners.</p>
-          <h2>Event Listeners</h2>
-          <p><code>element.addEventListener(eventName, callback)</code> is used to bind an action to a trigger.</p>
-        </>
-      ),
-      defaultCode: `// Simulation of click events
-const button = {
-  clickHandlers: [],
-  addEventListener(event, callback) {
-    if (event === "click") this.clickHandlers.push(callback);
-  },
-  triggerClick() {
-    console.log("User clicked the button!");
-    this.clickHandlers.forEach(handler => handler({ target: this }));
-  }
-};
-
-button.addEventListener("click", (e) => {
-  console.log("Success: Event callback executed!");
-});
-
-button.triggerClick();`,
-      quiz: {
-        question: "What method is standard for binding an event handler to an HTML element?",
-        options: ["addEventListener()", "bindEvent()", "attachHandler()", "onClick()"],
-        answerIndex: 0,
-        explanation: "The addEventListener() method registers the specified listener on the Target element."
-      }
-    },
-    {
-      id: 13,
-      title: "ES6 Features",
-      duration: "6 mins",
-      description: "Write clean code using Destructuring, Template Literals, and the Spread/Rest operator.",
-      content: (
-        <>
-          <p>ES6 (ECMAScript 2015) introduced syntax enhancements that make modern JavaScript clean and readable.</p>
-          <h2>Key Syntaxes</h2>
-          <ul>
-            <li><strong>Destructuring:</strong> Extract values from arrays or objects easily.</li>
-            <li><strong>Template Literals:</strong> Embed variables inside strings using backticks: <code>`Hello ${name}`</code>.</li>
-            <li><strong>Spread Operator:</strong> Copy arrays/objects using <code>...</code>.</li>
-          </ul>
-        </>
-      ),
-      defaultCode: `// Destructuring
-const user = { name: "Adarsh", role: "Dev" };
-const { name, role } = user;
-console.log("Destructured name:", name);
-
-// Template Literals
-console.log(\`User: \${name} | Role: \${role}\`);
-
-// Spread Operator
-const arr1 = [1, 2];
-const arr2 = [...arr1, 3, 4];
-console.log("Copied Array:", arr2);`,
-      quiz: {
-        question: "Which operator is used to spread or copy elements from an array or object in ES6?",
-        options: ["..", "...", "->", "::"],
-        answerIndex: 1,
-        explanation: "The spread operator (...) expands an array or object, useful for copying properties or copying items into new lists."
-      }
-    },
-    {
-      id: 14,
-      title: "Fetch API",
-      duration: "6 mins",
-      description: "Send HTTP network requests to servers to retrieve database contents or save inputs.",
-      content: (
-        <>
-          <p>The Fetch API allows you to send GET, POST, or other requests to an API to get or save data.</p>
-          <h2>Basic Syntax</h2>
-          <p>Fetch returns a promise that resolves into a response object.</p>
-          <div className="code-container">
-            <div className="code-header"><span className="code-lang">javascript</span></div>
-            <pre className="code-block">
-              <span className="token-function">fetch</span>(<span className="token-string">"https://api.example.com/data"</span>){"\n"}
-              {"  "}.<span className="token-function">then</span>(response =&gt; response.<span className="token-function">json</span>()){"\n"}
-              {"  "}.<span className="token-function">then</span>(data =&gt; <span className="token-function">console.log</span>(data));
-            </pre>
-          </div>
-        </>
-      ),
-      defaultCode: `// Simulating a Fetch Response
-const mockFetch = (url) => {
-  return Promise.resolve({
-    json: () => Promise.resolve({ success: true, payload: "Hello from database" })
-  });
-};
-
-mockFetch("https://api.webmind.cloud/data")
-  .then(res => res.json())
-  .then(data => console.log("Received data:", data.payload));`,
-      quiz: {
-        question: "What object does the fetch() method return?",
-        options: ["JSON", "Text", "Promise", "HTML"],
-        answerIndex: 2,
-        explanation: "The fetch() method is asynchronous and returns a Promise that resolves into a Response object."
-      }
-    },
-    {
-      id: 15,
-      title: "Async/Await",
-      duration: "5 mins",
-      description: "Write clean, readable asynchronous scripts that handle tasks sequentially.",
-      content: (
-        <>
-          <p>Async/Await is a syntax wrapper built on top of Promises. It allows you to write asynchronous code that reads like synchronous code.</p>
-          <h2>Rules</h2>
-          <ul>
-            <li>Use the <code>async</code> keyword before the function declaration.</li>
-            <li>Use the <code>await</code> keyword inside that function before expressions that return promises.</li>
-          </ul>
-        </>
-      ),
-      defaultCode: `const sleep = (ms) => new Promise(res => setTimeout(res, ms));
-
-async function getStats() {
-  console.log("Loading stats...");
-  await sleep(600); // Waits 600ms
-  console.log("Stats successfully fetched!");
-}
-
-getStats();`,
-      quiz: {
-        question: "Can the 'await' keyword be used outside of an 'async' function inside standard modules?",
-        options: ["Yes, always", "No, it must be inside an async function", "Only in comparison checks", "Only for object queries"],
-        answerIndex: 1,
-        explanation: "Normally, 'await' can only be used inside functions marked with the 'async' keyword (except in Top-level await environments)."
-      }
-    },
-    {
-      id: 16,
-      title: "Promises",
-      duration: "5 mins",
-      description: "Learn how Promises handle pending states, resolution success, and error rejections.",
-      content: (
-        <>
-          <p>A Promise is an object representing the completion or failure of an asynchronous task.</p>
-          <h2>Three States</h2>
-          <ul>
-            <li><strong>Pending:</strong> Initial state, neither fulfilled nor rejected.</li>
-            <li><strong>Fulfilled:</strong> Operation completed successfully. Calls <code>.then()</code>.</li>
-            <li><strong>Rejected:</strong> Operation failed. Calls <code>.catch()</code>.</li>
-          </ul>
-        </>
-      ),
-      defaultCode: `const verifyUser = (username) => {
-  return new Promise((resolve, reject) => {
-    if (username === "Adarsh") {
-      resolve("Valid User Account");
-    } else {
-      reject("Access Denied");
-    }
-  });
-};
-
-verifyUser("Adarsh")
-  .then(msg => console.log("Success:", msg))
-  .catch(err => console.log("Failed:", err));`,
-      quiz: {
-        question: "Which Promise method is executed if the promise is rejected?",
-        options: [".then()", ".catch()", ".finally()", ".resolve()"],
-        answerIndex: 1,
-        explanation: "The '.catch()' handler is called to catch any errors thrown during a Promise resolution or rejection."
-      }
-    },
-    {
-      id: 17,
-      title: "Modules",
-      duration: "4 mins",
-      description: "Import and export variables, functions, and objects across multiple JS files.",
-      content: (
-        <>
-          <p>Modules let you split your codebase into separate, manageable files. This is heavily used in React and Node.js.</p>
-          <h2>Syntax</h2>
-          <ul>
-            <li><strong>ES Modules (Vite/React default):</strong> Use <code>import</code> and <code>export</code>.</li>
-            <li><strong>CommonJS (Node.js default):</strong> Use <code>require()</code> and <code>module.exports</code>.</li>
-          </ul>
-        </>
-      ),
-      defaultCode: `// Simulation of export/import module statements
-const mathModule = {
-  add: (a, b) => a + b,
-  subtract: (a, b) => a - b
-};
-
-// Simulated Import:
-const { add, subtract } = mathModule;
-console.log("2 + 3 =", add(2, 3));`,
-      quiz: {
-        question: "Which keywords are standard for importing and exporting modules in ES Modules?",
-        options: [
-          "require and module.exports",
-          "import and export",
-          "fetch and send",
-          "include and define"
-        ],
-        answerIndex: 1,
-        explanation: "ES Modules use 'import' to access dependencies and 'export' to make functions/variables accessible to other files."
-      }
-    },
-    {
-      id: 18,
-      title: "JSON",
-      duration: "4 mins",
-      description: "Parse and stringify JSON strings for API transactions.",
-      content: (
-        <>
-          <p>JSON (JavaScript Object Notation) is a lightweight text format for storing and exchanging data.</p>
-          <h2>Key functions</h2>
-          <ul>
-            <li><code>JSON.stringify(object)</code>: Converts a JS object into a JSON string.</li>
-            <li><code>JSON.parse(string)</code>: Converts a JSON string back into a JS object.</li>
-          </ul>
-        </>
-      ),
-      defaultCode: `const item = { product: "Laptop", price: 800 };
-
-// Convert object to JSON String
-const jsonString = JSON.stringify(item);
-console.log("JSON String:", jsonString);
-console.log("Type:", typeof jsonString); // string
-
-// Convert back to Object
-const parsedObject = JSON.parse(jsonString);
-console.log("Parsed Name:", parsedObject.product);`,
-      quiz: {
-        question: "Which method converts a JavaScript object into a JSON-formatted string?",
-        options: ["JSON.parse()", "JSON.stringify()", "JSON.toString()", "JSON.toObject()"],
-        answerIndex: 1,
-        explanation: "JSON.stringify() accepts an object and turns it into a valid JSON string structure for transit."
-      }
-    },
-    {
-      id: 19,
-      title: "Local Storage",
-      duration: "5 mins",
-      description: "Persist values directly inside the user's browser across page sessions.",
-      content: (
-        <>
-          <p>Local Storage allows you to store key-value data in the user's browser. It persists even when the page is reloaded or closed.</p>
-          <h2>Key Actions</h2>
-          <ul>
-            <li><code>localStorage.setItem(key, value)</code>: Save data.</li>
-            <li><code>localStorage.getItem(key)</code>: Retrieve data.</li>
-            <li><code>localStorage.removeItem(key)</code>: Delete data.</li>
-          </ul>
-        </>
-      ),
-      defaultCode: `// Local Storage simulation (persisted on browser)
-const mockStorage = {
-  data: {},
-  setItem(k, v) { this.data[k] = String(v); },
-  getItem(k) { return this.data[k] || null; }
-};
-
-mockStorage.setItem("theme", "dark");
-console.log("Theme setting:", mockStorage.getItem("theme"));`,
-      quiz: {
-        question: "What is the correct method to save an item to Local Storage?",
-        options: ["saveItem()", "setItem()", "getItem()", "storeItem()"],
-        answerIndex: 1,
-        explanation: "The standard method is localStorage.setItem(key, value)."
-      }
-    },
-    {
-      id: 20,
-      title: "Error Handling",
-      duration: "5 mins",
-      description: "Prevent application crashes by handling exceptions safely with try-catch blocks.",
-      content: (
-        <>
-          <p>Error handling prevents your application from crashing when an unexpected error occurs (such as a failed network request).</p>
-          <h2>Try / Catch Block</h2>
-          <p>Any code in the <code>try</code> block will execute, and if an error occurs, control shifts immediately to the <code>catch</code> block.</p>
-          <div className="code-container">
-            <div className="code-header"><span className="code-lang">javascript</span></div>
-            <pre className="code-block">
-              <span className="token-keyword">try</span> {"{"}{"\n"}
-              {"  "}<span className="token-comment">// Code that might fail</span>{"\n"}
-              {"  "}<span className="token-keyword">const</span> data = <span className="token-function">parse</span>(invalidData);{"\n"}
-              {"}"} <span className="token-keyword">catch</span> (error) {"{"}{"\n"}
-              {"  "}<span className="token-function">console.error</span>(<span className="token-string">"Error caught:"</span>, error.message);{"\n"}
-              {"}"}
-            </pre>
-          </div>
-        </>
-      ),
-      defaultCode: `function divide(a, b) {
-  if (b === 0) {
-    throw new Error("Division by zero error!");
-  }
-  return a / b;
-}
-
-try {
-  console.log("Attempting division...");
-  const result = divide(10, 0);
-  console.log("Result:", result);
-} catch (error) {
-  console.log("Caught Exception:", error.message);
-} finally {
-  console.log("Division attempt finished.");
-}`,
-      quiz: {
-        question: "Which block in a try-catch structure always executes, regardless of whether an error was thrown or caught?",
-        options: ["catch", "try", "finally", "throw"],
-        answerIndex: 2,
-        explanation: "The 'finally' block is guaranteed to run after the try and catch blocks finish executing."
-      }
-    }
-  ];
-
-  // Load completed topics from local storage on mount
-  const [completedTopics, setCompletedTopics] = useState(() => {
-    try {
-      const saved = localStorage.getItem('completed_js_topics');
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
-  });
-
-  const [currentTopicId, setCurrentTopicId] = useState(1);
-  const [selectedOption, setSelectedOption] = useState(null);
-  const [quizSubmitted, setQuizSubmitted] = useState(false);
-  const [quizFeedback, setQuizFeedback] = useState({ text: '', type: '' });
-  const [sandboxCode, setSandboxCode] = useState('');
-  const [sandboxOutput, setSandboxOutput] = useState('// Press "Run Code" to view console outputs here...');
-
-  const currentTopic = topics.find(t => t.id === currentTopicId) || topics[0];
-
-  // Sync completed topics to local storage
-  useEffect(() => {
-    localStorage.setItem('completed_js_topics', JSON.stringify(completedTopics));
-  }, [completedTopics]);
-
-  // Load new topic values into sandbox and reset quiz states when lesson changes
-  useEffect(() => {
-    setSandboxCode(currentTopic.defaultCode || '');
-    setSandboxOutput('// Press "Run Code" to view console outputs here...');
-    setSelectedOption(null);
-    setQuizSubmitted(false);
-    setQuizFeedback({ text: '', type: '' });
-  }, [currentTopicId]);
-
-  // Code Sandbox runner
-  const runCode = () => {
+  const executeIntroCode = () => {
     let logs = [];
     const originalLog = console.log;
-    
-    // Intercept console.log to print output inside our UI console screen
     console.log = (...args) => {
       logs.push(args.map(arg => typeof arg === 'object' ? JSON.stringify(arg) : String(arg)).join(' '));
     };
-
     try {
-      const execute = new Function(sandboxCode);
-      const result = execute();
-      
-      if (result !== undefined) {
-        logs.push(`=> ${result}`);
-      }
+      const exec = new Function(consoleCode);
+      exec();
       if (logs.length === 0) {
-        logs.push("// Code executed successfully with no output.");
+        logs.push("// Code executed successfully with no print output.");
       }
-      setSandboxOutput(logs.join('\n'));
-    } catch (error) {
-      setSandboxOutput(`Error: ${error.message}`);
+      setConsoleOutput(logs.join('\n'));
+    } catch (err) {
+      setConsoleOutput(`Error: ${err.message}`);
     } finally {
       console.log = originalLog;
     }
   };
 
-  // Submit Quiz answer
-  const submitQuiz = () => {
-    if (selectedOption === null) return;
-    
-    const isCorrect = selectedOption === currentTopic.quiz.answerIndex;
-    setQuizSubmitted(true);
+  // ==========================================================================
+  // Synchronous State Initializations using static hints data
+  // ==========================================================================
+  const [activeHintId, setActiveHintId] = useState(1);
 
-    if (isCorrect) {
-      setQuizFeedback({
-        text: `Correct! ${currentTopic.quiz.explanation}`,
-        type: 'success'
-      });
-      // Add topic to completed list if not there
-      if (!completedTopics.includes(currentTopic.id)) {
-        setCompletedTopics(prev => [...prev, currentTopic.id]);
+  const [sandboxCodes, setSandboxCodes] = useState(() => {
+    const codes = {};
+    hints.forEach(h => {
+      codes[h.id] = h.defaultCode;
+    });
+    return codes;
+  });
+
+  const [sandboxOutputs, setSandboxOutputs] = useState(() => {
+    const outputs = {};
+    hints.forEach(h => {
+      outputs[h.id] = '// Press "Run Code" or "Verify Solution"...';
+    });
+    return outputs;
+  });
+
+  const [feedbacks, setFeedbacks] = useState({});
+
+  const activeHint = hints.find(h => h.id === activeHintId) || hints[0];
+
+  const handleCodeChange = (id, val) => {
+    setSandboxCodes(prev => ({ ...prev, [id]: val }));
+  };
+
+  // Run practice code
+  const runPracticeCode = (id) => {
+    const code = sandboxCodes[id] || '';
+    let logs = [];
+    const originalLog = console.log;
+    console.log = (...args) => {
+      logs.push(args.map(arg => typeof arg === 'object' ? JSON.stringify(arg) : String(arg)).join(' '));
+    };
+    try {
+      const exec = new Function(code);
+      const result = exec();
+      if (result !== undefined) {
+        logs.push(`=> ${result}`);
       }
-    } else {
-      setQuizFeedback({
-        text: `Incorrect. Hint: ${currentTopic.quiz.options[currentTopic.quiz.answerIndex]} is the correct option. Try again!`,
-        type: 'error'
-      });
+      if (logs.length === 0) {
+        logs.push("// Code executed successfully with no print output.");
+      }
+      setSandboxOutputs(prev => ({ ...prev, [id]: logs.join('\n') }));
+    } catch (err) {
+      setSandboxOutputs(prev => ({ ...prev, [id]: `Error: ${err.message}` }));
+    } finally {
+      console.log = originalLog;
     }
   };
 
-  // Reset all topics learning progress
-  const resetProgress = () => {
-    if (window.confirm("Are you sure you want to reset all your progress?")) {
-      setCompletedTopics([]);
-      setCurrentTopicId(1);
+  // Verify practice solution
+  const verifyPracticeSolution = (id) => {
+    const code = sandboxCodes[id] || '';
+    const currentHint = hints.find(h => h.id === id);
+    let logs = [];
+    const originalLog = console.log;
+    console.log = (...args) => {
+      logs.push(args.map(arg => typeof arg === 'object' ? JSON.stringify(arg) : String(arg)).join(' '));
+    };
+    try {
+      const varNames = Object.keys(currentHint.expectedVars || {});
+      let codeToRun = code;
+
+      // Append return statements of local variables to evaluate them
+      if (varNames.length > 0) {
+        codeToRun += `\n; return { ${varNames.map(v => `${v}: typeof ${v} !== 'undefined' ? ${v} : undefined`).join(', ')} };`;
+      }
+
+      const execFn = new Function(codeToRun);
+      const returnedVars = execFn();
+
+      // 1. Verify variable values
+      for (const [varName, expectedVal] of Object.entries(currentHint.expectedVars || {})) {
+        if (returnedVars === undefined || !(varName in returnedVars)) {
+          throw new Error(`Variable '${varName}' is not declared!`);
+        }
+        const actualVal = returnedVars[varName];
+        if (actualVal === undefined && expectedVal !== undefined) {
+          throw new Error(`Variable '${varName}' is declared but undefined!`);
+        }
+        if (actualVal !== expectedVal) {
+          throw new Error(`Variable '${varName}' does not have the expected value. Expected: ${expectedVal}, Got: ${actualVal}`);
+        }
+      }
+
+      // 2. Verify prints
+      for (const expectedLog of currentHint.expectedLogs) {
+        if (!logs.includes(expectedLog)) {
+          throw new Error(`Console output missing print message: "${expectedLog}"`);
+        }
+      }
+
+      setFeedbacks(prev => ({ ...prev, [id]: { success: true, message: "Excellent! All checks passed. Hint solved! 🎉" } }));
+      setSandboxOutputs(prev => ({ ...prev, [id]: logs.join('\n') + "\n\n// Verification checks completed with 100% success." }));
+    } catch (error) {
+      setFeedbacks(prev => ({ ...prev, [id]: { success: false, message: `Verification Failed: ${error.message}` } }));
+      setSandboxOutputs(prev => ({ ...prev, [id]: `Verification Error logs:\n${error.message}` }));
+    } finally {
+      console.log = originalLog;
     }
   };
 
-  const progressPercentage = Math.round((completedTopics.length / topics.length) * 100);
-  const isGraduated = completedTopics.length === topics.length;
+  // ==========================================================================
+  // 20 New Variables Challenges Playground States & Actions
+  // ==========================================================================
+  const [activeChallengeId, setActiveChallengeId] = useState(1);
+  const [challengeCode, setChallengeCode] = useState('// Write your solution here...\n');
+  const [challengeOutput, setChallengeOutput] = useState('// Press "Run Code" or "Verify Solution"...');
+  const [challengeFeedback, setChallengeFeedback] = useState(null);
+  const [showChallengeSolution, setShowChallengeSolution] = useState(false);
+
+  const activeChallenge = challenges.find(c => c.id === activeChallengeId) || challenges[0];
+
+  const handleSelectChallenge = (id) => {
+    setActiveChallengeId(id);
+    setChallengeCode('// Write your solution here...\n');
+    setChallengeOutput('// Press "Run Code" or "Verify Solution"...');
+    setChallengeFeedback(null);
+    setShowChallengeSolution(false);
+  };
+
+  const runChallengeCode = () => {
+    let logs = [];
+    const originalLog = console.log;
+    console.log = (...args) => {
+      logs.push(args.map(arg => typeof arg === 'object' ? JSON.stringify(arg) : String(arg)).join(' '));
+    };
+    try {
+      const exec = new Function(challengeCode);
+      const result = exec();
+      if (result !== undefined) {
+        logs.push(`=> ${result}`);
+      }
+      if (logs.length === 0) {
+        logs.push("// Code executed successfully with no print output.");
+      }
+      setChallengeOutput(logs.join('\n'));
+    } catch (err) {
+      setChallengeOutput(`Error: ${err.message}`);
+    } finally {
+      console.log = originalLog;
+    }
+  };
+
+  const verifyChallengeSolution = () => {
+    let logs = [];
+    const originalLog = console.log;
+    console.log = (...args) => {
+      logs.push(args.map(arg => typeof arg === 'object' ? JSON.stringify(arg) : String(arg)).join(' '));
+    };
+    try {
+      const varNames = Object.keys(activeChallenge.expectedVars || {});
+      let codeToRun = challengeCode;
+
+      if (varNames.length > 0) {
+        codeToRun += `\n; return { ${varNames.map(v => `${v}: typeof ${v} !== 'undefined' ? ${v} : undefined`).join(', ')} };`;
+      }
+
+      const execFn = new Function(codeToRun);
+      const returnedVars = execFn();
+
+      // 1. Verify variable values
+      for (const [varName, expectedVal] of Object.entries(activeChallenge.expectedVars || {})) {
+        if (returnedVars === undefined || !(varName in returnedVars)) {
+          throw new Error(`Variable '${varName}' is not declared!`);
+        }
+        const actualVal = returnedVars[varName];
+        if (actualVal === undefined && expectedVal !== undefined) {
+          throw new Error(`Variable '${varName}' is declared but undefined!`);
+        }
+        if (actualVal !== expectedVal) {
+          throw new Error(`Variable '${varName}' does not have the expected value. Expected: ${expectedVal}, Got: ${actualVal}`);
+        }
+      }
+
+      // 2. Verify prints
+      for (const expectedLog of activeChallenge.expectedLogs) {
+        if (!logs.includes(expectedLog)) {
+          throw new Error(`Console output missing print message: "${expectedLog}"`);
+        }
+      }
+
+      setChallengeFeedback({ success: true, message: "Correct! Outstanding coding work. 🌟" });
+      setChallengeOutput(logs.join('\n') + "\n\n// Checks passed with 100% success.");
+      setShowChallengeSolution(true); // Automatically reveal solution code on success
+    } catch (error) {
+      setChallengeFeedback({ success: false, message: `Incorrect: ${error.message}` });
+      setChallengeOutput(`Verification Failed:\n${error.message}`);
+    } finally {
+      console.log = originalLog;
+    }
+  };
 
   return (
     <div className="app-container">
       {/* Navbar */}
       <nav className="navbar">
-        <div className="navbar-logo" onClick={() => setCurrentTopicId(1)}>WebMind</div>
+        <div className="navbar-logo">WebMind</div>
         <div className="navbar-links">
-          <a href="#dashboard" className="active">JS Prep</a>
-          <a href="#about" onClick={() => alert("WebMind MERN Prep dashboard is completely free and open source to master JavaScript fundamentals.")}>About</a>
+          <a href="#about" className="active">Introduction</a>
+          <a href="#mern">MERN Stack</a>
+          <a href="#why-js">Why JavaScript?</a>
         </div>
         <div className="navbar-actions">
-          <span className="btn-premium-badge">🚀 100% FREE LEARNING</span>
+          <button className="btn-navbar" onClick={() => {
+            document.getElementById('challenges-section')?.scrollIntoView({ behavior: 'smooth' });
+          }}>
+            Start Learning
+          </button>
         </div>
       </nav>
 
-      {/* Main Dashboard Layout */}
-      <main className="dashboard-container" id="dashboard">
-        {/* Left Sidebar */}
-        <aside className="sidebar">
-          {/* Header of Sidebar */}
-          <div className="sidebar-header">
-            <h3 className="sidebar-title-h3">JavaScript Topics to Master Before MERN</h3>
+      {/* Main Single Page content */}
+      <main className="content" id="about">
+        {/* Header Hero */}
+        <header className="intro-header">
+          <span className="intro-badge">Beginner Prep Course</span>
+          <h1 className="intro-title-h1">JavaScript & MERN Stack Fundamentals</h1>
+          <p className="intro-desc-lead">
+            Learn why JavaScript powers modern interactive websites and is the ultimate technology stack choice for developer jobs.
+          </p>
+        </header>
+
+        {/* Section 1: What is JavaScript? & Sandbox */}
+        <section className="info-section-grid">
+          <div>
+            <h2 className="section-title-h2">What is JavaScript?</h2>
+            <p className="section-text-p">
+              JavaScript (JS) is a lightweight, compiled programming language used to make websites interactive, dynamic, and alive.
+            </p>
+            <p className="section-text-p">
+              Without JavaScript, a webpage is mostly static containing only text, images, and basic layout structure. 
+              JavaScript adds capabilities that react to user inputs, communicate with servers, and update page elements in real-time.
+            </p>
             
-            {/* Progress widget */}
-            <div className="progress-widget">
-              <div className="progress-header">
-                <span className="progress-title">Mastery Progress</span>
-                <span className="progress-percentage">{progressPercentage}%</span>
-              </div>
-              <div className="progress-bar-container">
-                <div className="progress-bar-fill" style={{ width: `${progressPercentage}%` }}></div>
-              </div>
+            <div className="interactive-points-grid">
+              <div className="point-item"><span className="point-icon">✓</span> Button click actions</div>
+              <div className="point-item"><span className="point-icon">✓</span> Form validation</div>
+              <div className="point-item"><span className="point-icon">✓</span> Image sliders</div>
+              <div className="point-item"><span className="point-icon">✓</span> Popups and alerts</div>
+              <div className="point-item"><span className="point-icon">✓</span> Interactive calculators</div>
+              <div className="point-item"><span className="point-icon">✓</span> Browser games</div>
+              <div className="point-item"><span className="point-icon">✓</span> Chat applications</div>
+              <div className="point-item"><span className="point-icon">✓</span> Real-time content updates</div>
             </div>
           </div>
 
-          {/* List of 20 Topics */}
-          <div className="lesson-list-scrollable">
-            {topics.map((topic, index) => {
-              const isActive = topic.id === currentTopicId;
-              const isCompleted = completedTopics.includes(topic.id);
-              const formattedNumber = String(index + 1).padStart(2, '0');
-              
-              return (
-                <button
-                  key={topic.id}
-                  className={`lesson-item ${isActive ? 'active' : ''}`}
-                  onClick={() => setCurrentTopicId(topic.id)}
-                >
-                  <div className="lesson-item-meta">
-                    <span className="lesson-number-badge">{formattedNumber}</span>
-                    <div className={`checkbox-circle ${isCompleted ? 'completed' : ''}`}></div>
-                    <span className="lesson-title-text">{topic.title}</span>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
+          {/* Interactive Playground Card */}
+          <div className="playground-card">
+            <div className="playground-topbar">
+              <div className="playground-dots">
+                <span className="playground-dot red"></span>
+                <span className="playground-dot yellow"></span>
+                <span className="playground-dot green"></span>
+              </div>
+              <span className="playground-title">example_variables.js</span>
+            </div>
+            
+            <div className="playground-editor">
+              <textarea
+                style={{
+                  width: '100%',
+                  background: 'transparent',
+                  border: 'none',
+                  color: '#cbd5e1',
+                  fontFamily: '"Fira Code", monospace',
+                  fontSize: '0.88rem',
+                  lineHeight: '1.5',
+                  outline: 'none',
+                  resize: 'none',
+                  minHeight: '60px'
+                }}
+                value={consoleCode}
+                onChange={(e) => setConsoleCode(e.target.value)}
+                spellCheck="false"
+              />
+            </div>
 
-          {/* Sidebar Footer (MERN Readiness Banner) */}
-          <div className="sidebar-footer">
-            <div className="readiness-card">
-              <p className="readiness-text">
-                After mastering these <strong>20 topics</strong>, you'll be ready to learn <strong>React, Node.js, Express, and MongoDB</strong> more effectively.
+            <div className="playground-actions">
+              <button className="btn-playground-run" onClick={executeIntroCode}>
+                ⚡ Run Code
+              </button>
+            </div>
+
+            <div className="playground-console">
+              <span className="playground-console-header">Console Output</span>
+              <pre className="playground-console-output">{consoleOutput}</pre>
+            </div>
+
+            <div className="playground-explanation">
+              <span className="playground-explanation-title">Code breakdown</span>
+              <div className="explanation-list">
+                <div className="explanation-item"><code>let</code> creates a mutable variable.</div>
+                <div className="explanation-item"><code>name</code> stores and labels string data.</div>
+                <div className="explanation-item"><code>console.log()</code> outputs information to the terminal.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Section 2: Why Learn JavaScript? */}
+        <section style={{ marginBottom: '60px' }}>
+          <h2 className="section-title-h2">Why Learn JavaScript?</h2>
+          <p className="section-text-p" style={{ marginBottom: '24px' }}>
+            JavaScript is one of the most popular programming languages globally due to its vast scope of deployment:
+          </p>
+
+          <div className="features-grid">
+            <div className="feature-card">
+              <div className="feature-card-icon">🌐</div>
+              <h4 className="feature-card-title">Runs In Every Browser</h4>
+              <p className="section-text-p" style={{ fontSize: '0.82rem', margin: 0 }}>
+                Every modern web browser has JavaScript built-in. No compilers are needed to start coding.
+              </p>
+            </div>
+            <div className="feature-card">
+              <div className="feature-card-icon">💻</div>
+              <h4 className="feature-card-title">Frontend Engineering</h4>
+              <p className="section-text-p" style={{ fontSize: '0.82rem', margin: 0 }}>
+                Powers premium visual interfaces and client-side page reactivity.
+              </p>
+            </div>
+            <div className="feature-card">
+              <div className="feature-card-icon">⚙️</div>
+              <h4 className="feature-card-title">Backend Architecture</h4>
+              <p className="section-text-p" style={{ fontSize: '0.82rem', margin: 0 }}>
+                Allows engineers to write server-side APIs and run logic using Node.js.
+              </p>
+            </div>
+            <div className="feature-card">
+              <div className="feature-card-icon">📱</div>
+              <h4 className="feature-card-title">Cross-Platform Apps</h4>
+              <p className="section-text-p" style={{ fontSize: '0.82rem', margin: 0 }}>
+                Used to compile Android, iOS, and macOS/Windows applications with frameworks.
               </p>
             </div>
           </div>
-        </aside>
+        </section>
 
-        {/* Right Scrollable Content Panel */}
-        <section className="content-area-wrapper">
-          <div className="content-area">
-            {/* Graduation Celebration Banner (If 100% completed) */}
-            {isGraduated && (
-              <div className="graduation-card">
-                <span className="graduation-emoji">🎓🏆🎉</span>
-                <h2 className="graduation-title">Congratulations! You've Completed all 20 Topics!</h2>
-                <p className="graduation-desc">
-                  You have successfully built a strong foundation in JavaScript variables, operations, closures, asynchronous code streams, DOM methods, API integration, and memory storages.
-                  <br />
-                  <strong>You are fully prepared to dive into React, Node.js, Express, and MongoDB!</strong>
-                </p>
-                <button className="btn-reset-learning" onClick={resetProgress}>
-                  Reset Progress & Learn Again
-                </button>
-              </div>
-            )}
+        {/* Section 3: What is MERN Stack? */}
+        <section className="table-card" id="mern">
+          <div className="table-title-container">
+            <h2 className="section-title-h2" style={{ borderLeft: 'none', margin: 0 }}>What is MERN Stack?</h2>
+          </div>
+          <table className="mern-table">
+            <thead>
+              <tr>
+                <th>Letter</th>
+                <th>Technology</th>
+                <th>Purpose</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td className="mern-letter-cell">M</td>
+                <td className="mern-tech-cell">MongoDB</td>
+                <td>NoSQL document database optimized for modern scalable applications.</td>
+              </tr>
+              <tr>
+                <td className="mern-letter-cell">E</td>
+                <td className="mern-tech-cell">Express.js</td>
+                <td>Minimalist backend framework for routing REST APIs in Node.js.</td>
+              </tr>
+              <tr>
+                <td className="mern-letter-cell">R</td>
+                <td className="mern-tech-cell">React</td>
+                <td>Declarative frontend JavaScript library for building component-based interfaces.</td>
+              </tr>
+              <tr>
+                <td className="mern-letter-cell">N</td>
+                <td className="mern-tech-cell">Node.js</td>
+                <td>Asynchronous event-driven JavaScript runtime engine built on Chrome's V8.</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
 
-            {/* Topic Header details */}
-            <div className="lesson-header">
-              <span className="lesson-pretitle">Topic {currentTopic.id} of 20</span>
-              <h1 className="lesson-title-h1">{currentTopic.title}</h1>
-              <div className="lesson-meta-details">
-                <span className="lesson-duration">⏱️ {currentTopic.duration} read</span>
-                <span className="badge-topic-free">Free Lesson</span>
-              </div>
+        {/* Section 4: Why JavaScript in MERN Stack? */}
+        <section id="why-js" style={{ marginBottom: '40px' }}>
+          <h2 className="section-title-h2">Why JavaScript in the MERN Stack?</h2>
+          <div className="syntax-grid-wrapper">
+            <div className="single-language-adv">
+              The primary benefit of the MERN stack is that **JavaScript is used across the entire system**. 
+              Developers only need to master one programming language to control frontend interactions, server requests, and database records.
             </div>
 
-            {/* Lesson body text */}
-            <div className="lesson-body">
-              <p>{currentTopic.description}</p>
-              {currentTopic.content}
-            </div>
-
-            {/* Interactive Code Playground (Sandbox) */}
-            <div className="sandbox-section">
-              <div className="sandbox-topbar">
-                <div className="sandbox-title-container">
-                  <div className="sandbox-dots">
-                    <span className="sandbox-dot red"></span>
-                    <span className="sandbox-dot yellow"></span>
-                    <span className="sandbox-dot green"></span>
-                  </div>
-                  <span className="sandbox-title">sandbox_playground.js</span>
+            <div className="syntax-cards-container">
+              <div className="syntax-card">
+                <div className="syntax-card-header">frontend_component.jsx (React)</div>
+                <div className="syntax-card-body">
+                  <pre className="syntax-code">
+{`function App() {
+  return (
+    <h1>Hello World</h1>
+  );
+}`}
+                  </pre>
                 </div>
               </div>
-              <div className="sandbox-grid">
-                <div className="sandbox-editor-wrapper">
-                  <textarea
-                    className="sandbox-textarea"
-                    value={sandboxCode}
-                    onChange={(e) => setSandboxCode(e.target.value)}
-                    spellCheck="false"
-                  />
-                  <button className="sandbox-btn-run" onClick={runCode}>
-                    ⚡ Run Code
-                  </button>
-                </div>
-                <div className="sandbox-console">
-                  <span className="sandbox-console-header">Console Output</span>
-                  <pre className="sandbox-console-output">{sandboxOutput}</pre>
+
+              <div className="syntax-card">
+                <div className="syntax-card-header">server.js (Node & Express)</div>
+                <div className="syntax-card-body">
+                  <pre className="syntax-code">
+{`app.get("/", (req, res) => {
+  res.send("Hello World");
+});`}
+                  </pre>
                 </div>
               </div>
-            </div>
 
-            {/* Interactive Multiple Choice Quiz */}
-            <div className="quiz-section">
-              <div className="quiz-header">
-                <span>📝</span> Test Your Knowledge
-              </div>
-              <p className="quiz-question">{currentTopic.quiz.question}</p>
-              
-              <div className="quiz-options">
-                {currentTopic.quiz.options.map((option, idx) => {
-                  let optionClass = '';
-                  if (selectedOption === idx) {
-                    optionClass = 'selected';
-                  }
-                  if (quizSubmitted) {
-                    if (idx === currentTopic.quiz.answerIndex) {
-                      optionClass = 'correct';
-                    } else if (selectedOption === idx) {
-                      optionClass = 'incorrect';
-                    }
-                  }
-
-                  return (
-                    <button
-                      key={idx}
-                      className={`quiz-option-btn ${optionClass}`}
-                      disabled={quizSubmitted}
-                      onClick={() => setSelectedOption(idx)}
-                    >
-                      {option}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="quiz-action-bar">
-                {quizSubmitted ? (
-                  <div className={`quiz-feedback ${selectedOption === currentTopic.quiz.answerIndex ? 'success' : 'error'}`}>
-                    {selectedOption === currentTopic.quiz.answerIndex ? '🎉' : '❌'} {quizFeedback.text}
-                  </div>
-                ) : (
-                  <button
-                    className="btn-quiz-submit"
-                    onClick={submitQuiz}
-                    disabled={selectedOption === null}
-                  >
-                    Submit Answer
-                  </button>
-                )}
-                {quizSubmitted && (
-                  <button
-                    className="btn-quiz-submit"
-                    onClick={() => {
-                      setSelectedOption(null);
-                      setQuizSubmitted(false);
-                      setQuizFeedback({ text: '', type: '' });
-                    }}
-                  >
-                    Reset Quiz
-                  </button>
-                )}
+              <div className="syntax-card">
+                <div className="syntax-card-header">database_record.json (MongoDB)</div>
+                <div className="syntax-card-body">
+                  <pre className="syntax-code">
+{`{
+  "name": "Adarsh",
+  "age": 25
+}`}
+                  </pre>
+                </div>
               </div>
             </div>
           </div>
         </section>
       </main>
+
+      {/* Immersive Full-Width Section Start for Phase 1 (Covers Entire Screen Width) */}
+      <section className="immersive-phase-start" style={{ minHeight: '90vh', padding: '100px 40px' }}>
+        <div className="immersive-phase-container" style={{ width: '95%', maxWidth: '1400px', textAlign: 'left', alignItems: 'stretch' }}>
+          <div className="responsive-curriculum-intro-grid">
+            {/* Left side: Heading & Intro */}
+            <div>
+              <span className="immersive-badge" style={{
+                background: 'linear-gradient(135deg, #4f46e5, #9333ea)',
+                display: 'inline-block',
+                marginBottom: '28px'
+              }}>
+                Phase 1: JavaScript Fundamentals
+              </span>
+              <h2 className="immersive-title" style={{ fontSize: '3.6rem', lineHeight: '1.1', fontWeight: '950', marginBottom: '24px' }}>
+                Mastering <span style={{ background: 'linear-gradient(135deg, #60a5fa, #a78bfa)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>Variables</span>
+              </h2>
+              <p style={{ fontSize: '1.25rem', color: '#94a3b8', lineHeight: '1.7', marginBottom: '36px', maxWidth: '640px' }}>
+                Begin your journey by mastering how variables store data dynamically in computer memory. A variable acts as a labeled container pointing to a cell in system memory.
+              </p>
+              
+              <div style={{
+                display: 'flex',
+                gap: '24px',
+                alignItems: 'center'
+              }}>
+                <div style={{
+                  background: 'rgba(79, 70, 229, 0.1)',
+                  border: '1px solid rgba(79, 70, 229, 0.25)',
+                  borderRadius: '16px',
+                  width: '64px',
+                  height: '64px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: '#818cf8',
+                  fontSize: '1.8rem',
+                  fontWeight: '800'
+                }}>
+                  1
+                </div>
+                <div>
+                  <h4 style={{ fontSize: '1.2rem', fontWeight: '800', color: '#ffffff', margin: '0 0 4px 0' }}>Variables</h4>
+                  <p style={{ fontSize: '0.95rem', color: '#94a3b8', margin: 0 }}>Labeled container to store data in memory.</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Right side: Glowing Memory Cells Simulator */}
+            <div style={{
+              background: 'radial-gradient(circle at center, rgba(15, 23, 42, 0.8) 0%, rgba(7, 10, 19, 0.95) 100%)',
+              border: '1px solid rgba(255, 255, 255, 0.08)',
+              borderRadius: '28px',
+              padding: '40px',
+              boxShadow: '0 40px 80px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1)',
+              position: 'relative'
+            }}>
+              {/* Card Topbar decoration */}
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '30px' }}>
+                <div style={{ display: 'flex', gap: '8px' }}>
+                  <span style={{ width: '12px', height: '12px', borderRadius: '50%', background: '#ef4444' }}></span>
+                  <span style={{ width: '12px', height: '12px', borderRadius: '50%', background: '#eab308' }}></span>
+                  <span style={{ width: '12px', height: '12px', borderRadius: '50%', background: '#22c55e' }}></span>
+                </div>
+                <span style={{ fontSize: '0.75rem', color: '#64748b', fontFamily: 'monospace' }}>SYSTEM RAM (VOLATILE)</span>
+              </div>
+
+              <h4 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.1rem', fontWeight: '800', color: '#ffffff', marginBottom: '20px' }}>
+                Hardware Memory Map Visualizer
+              </h4>
+
+              {/* Memory Address Stack */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                {/* Cell 1 */}
+                <div className="memory-cell-glow" style={{
+                  background: 'rgba(59, 130, 246, 0.04)',
+                  border: '1px solid rgba(59, 130, 246, 0.15)',
+                  borderRadius: '16px',
+                  padding: '16px 20px',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  transition: 'all 0.3s ease',
+                  cursor: 'pointer'
+                }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+                    <span style={{ fontFamily: 'monospace', fontSize: '0.8rem', color: '#3b82f6', background: 'rgba(59, 130, 246, 0.1)', padding: '4px 8px', borderRadius: '6px' }}>
+                      0x00D4
+                    </span>
+                    <div>
+                      <div style={{ fontSize: '0.9rem', fontWeight: '700', color: '#ffffff' }}>let name</div>
+                      <div style={{ fontSize: '0.75rem', color: '#64748b' }}>Variable Identifier</div>
+                    </div>
+                  </div>
+                  <div style={{ textAlign: 'right' }}>
+                    <div style={{ fontSize: '0.9rem', fontWeight: '800', color: '#60a5fa', fontFamily: 'monospace' }}>"Adarsh"</div>
+                    <div style={{ fontSize: '0.75rem', color: '#3b82f6', fontWeight: '700', textTransform: 'uppercase' }}>String</div>
+                  </div>
+                </div>
+
+                {/* Cell 2 */}
+                <div className="memory-cell-glow" style={{
+                  background: 'rgba(167, 139, 250, 0.04)',
+                  border: '1px solid rgba(167, 139, 250, 0.15)',
+                  borderRadius: '16px',
+                  padding: '16px 20px',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  transition: 'all 0.3s ease',
+                  cursor: 'pointer'
+                }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+                    <span style={{ fontFamily: 'monospace', fontSize: '0.8rem', color: '#a78bfa', background: 'rgba(167, 139, 250, 0.1)', padding: '4px 8px', borderRadius: '6px' }}>
+                      0x00D8
+                    </span>
+                    <div>
+                      <div style={{ fontSize: '0.9rem', fontWeight: '700', color: '#ffffff' }}>let age</div>
+                      <div style={{ fontSize: '0.75rem', color: '#64748b' }}>Variable Identifier</div>
+                    </div>
+                  </div>
+                  <div style={{ textAlign: 'right' }}>
+                    <div style={{ fontSize: '0.9rem', fontWeight: '800', color: '#c084fc', fontFamily: 'monospace' }}>25</div>
+                    <div style={{ fontSize: '0.75rem', color: '#a78bfa', fontWeight: '700', textTransform: 'uppercase' }}>Number</div>
+                  </div>
+                </div>
+
+                {/* Cell 3 */}
+                <div className="memory-cell-glow" style={{
+                  background: 'rgba(16, 185, 129, 0.04)',
+                  border: '1px solid rgba(16, 185, 129, 0.15)',
+                  borderRadius: '16px',
+                  padding: '16px 20px',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  transition: 'all 0.3s ease',
+                  cursor: 'pointer'
+                }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+                    <span style={{ fontFamily: 'monospace', fontSize: '0.8rem', color: '#10b981', background: 'rgba(16, 185, 129, 0.1)', padding: '4px 8px', borderRadius: '6px' }}>
+                      0x00DC
+                    </span>
+                    <div>
+                      <div style={{ fontSize: '0.9rem', fontWeight: '700', color: '#ffffff' }}>let isStudent</div>
+                      <div style={{ fontSize: '0.75rem', color: '#64748b' }}>Variable Identifier</div>
+                    </div>
+                  </div>
+                  <div style={{ textAlign: 'right' }}>
+                    <div style={{ fontSize: '0.9rem', fontWeight: '800', color: '#34d399', fontFamily: 'monospace' }}>true</div>
+                    <div style={{ fontSize: '0.75rem', color: '#10b981', fontWeight: '700', textTransform: 'uppercase' }}>Boolean</div>
+                  </div>
+                </div>
+
+                {/* Cell 4 */}
+                <div className="memory-cell-glow" style={{
+                  background: 'rgba(255, 255, 255, 0.01)',
+                  border: '1px solid rgba(255, 255, 255, 0.05)',
+                  borderRadius: '16px',
+                  padding: '16px 20px',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  transition: 'all 0.3s ease',
+                  cursor: 'pointer'
+                }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+                    <span style={{ fontFamily: 'monospace', fontSize: '0.8rem', color: '#64748b', background: 'rgba(255, 255, 255, 0.03)', padding: '4px 8px', borderRadius: '6px' }}>
+                      0x00E0
+                    </span>
+                    <div>
+                      <div style={{ fontSize: '0.9rem', fontWeight: '700', color: '#475569' }}>[Empty Slot]</div>
+                      <div style={{ fontSize: '0.75rem', color: '#475569' }}>Unallocated address space</div>
+                    </div>
+                  </div>
+                  <div style={{ textAlign: 'right' }}>
+                    <div style={{ fontSize: '0.9rem', fontWeight: '800', color: '#475569', fontFamily: 'monospace' }}>undefined</div>
+                    <div style={{ fontSize: '0.75rem', color: '#475569', fontWeight: '700', textTransform: 'uppercase' }}>None</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Immersive Variables Practice Hints & Sandboxes Section (Expanded and fit to screen size) */}
+      <section id="hints-section" className="immersive-phase-start" style={{
+        backgroundColor: '#0a0f1d',
+        borderTop: '1px solid rgba(255, 255, 255, 0.08)',
+        paddingTop: '80px',
+        paddingBottom: '80px'
+      }}>
+        <div className="immersive-phase-container" style={{ width: '95%', maxWidth: '1650px', margin: '0 auto' }}>
+          <span className="immersive-badge" style={{ background: 'linear-gradient(135deg, var(--secondary), var(--primary))' }}>
+            Coding Playground
+          </span>
+          <h2 className="immersive-title" style={{ fontSize: '2.8rem', marginBottom: '16px' }}>
+            Variables Programming Hints
+          </h2>
+          <p className="immersive-lead" style={{ fontSize: '1.1rem', color: '#94a3b8', marginBottom: '60px' }}>
+            Select a programming hint below to view its explanation and write code in its own custom sandbox.
+          </p>
+
+          <div className="responsive-workspace-grid">
+            {/* Left Column: 20 Hints Tabs */}
+            <div style={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '12px',
+              maxHeight: '620px',
+              overflowY: 'auto',
+              paddingRight: '15px'
+            }}>
+              {hints.map(h => {
+                const isActive = h.id === activeHintId;
+                return (
+                  <div
+                    key={h.id}
+                    onClick={() => setActiveHintId(h.id)}
+                    style={{
+                      background: isActive ? 'rgba(79, 70, 229, 0.12)' : 'rgba(255, 255, 255, 0.02)',
+                      border: isActive ? '1px solid #4f46e5' : '1px solid rgba(255, 255, 255, 0.05)',
+                      borderRadius: '14px',
+                      padding: '16px 20px',
+                      cursor: 'pointer',
+                      transition: 'all 0.2s ease',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '18px'
+                    }}
+                  >
+                    <span style={{
+                      fontFamily: 'Outfit, sans-serif',
+                      fontSize: '1.2rem',
+                      fontWeight: '800',
+                      color: isActive ? '#4f46e5' : '#475569',
+                      background: isActive ? 'rgba(79, 70, 229, 0.15)' : 'rgba(255, 255, 255, 0.03)',
+                      width: '38px',
+                      height: '38px',
+                      borderRadius: '10px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      flexShrink: 0
+                    }}>
+                      {h.id}
+                    </span>
+                    <div>
+                      <h4 style={{
+                        fontSize: '0.92rem',
+                        fontWeight: '700',
+                        color: isActive ? '#ffffff' : '#cbd5e1',
+                        margin: '0 0 3px 0'
+                      }}>
+                        {h.title}
+                      </h4>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Right Column: Active Hint Sandbox (Expanded Screen Space) */}
+            <div style={{
+              background: '#0f172a',
+              borderRadius: '24px',
+              border: '1px solid rgba(255, 255, 255, 0.08)',
+              padding: '40px',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '30px',
+              boxShadow: '0 30px 60px rgba(0, 0, 0, 0.4)'
+            }}>
+              <div>
+                <span style={{ fontSize: '0.8rem', color: '#9333ea', fontWeight: '800', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                  Hint {activeHint.id} of 20
+                </span>
+                <h3 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.8rem', fontWeight: '800', margin: '8px 0 12px 0', color: '#ffffff' }}>
+                  {activeHint.title}
+                </h3>
+                <p style={{ fontSize: '0.98rem', color: '#94a3b8', lineHeight: '1.6', margin: 0 }}>
+                  {activeHint.hintText}
+                </p>
+              </div>
+
+              {/* Sandbox Editor Widget (Expanded Dimensions) */}
+              <div className="sandbox-section" style={{ border: '1px solid rgba(255, 255, 255, 0.08)' }}>
+                <div className="sandbox-topbar" style={{ backgroundColor: '#1e293b', borderBottom: '1px solid rgba(255, 255, 255, 0.05)' }}>
+                  <div className="sandbox-dots">
+                    <span className="sandbox-dot red"></span>
+                    <span className="sandbox-dot yellow"></span>
+                    <span className="sandbox-dot green"></span>
+                  </div>
+                  <span className="sandbox-title" style={{ color: '#94a3b8' }}>practice_sandbox.js</span>
+                </div>
+                <div className="sandbox-grid" style={{ minHeight: '340px', backgroundColor: '#0b0f19' }}>
+                  <div className="sandbox-editor-wrapper" style={{ borderRight: '1px solid rgba(255, 255, 255, 0.05)' }}>
+                    <textarea
+                      className="sandbox-textarea"
+                      value={sandboxCodes[activeHint.id] || ''}
+                      onChange={(e) => handleCodeChange(activeHint.id, e.target.value)}
+                      style={{ minHeight: '230px', color: '#cbd5e1', fontSize: '0.95rem' }}
+                      spellCheck="false"
+                    />
+                    <div className="sandbox-actions-row" style={{ padding: '14px 20px' }}>
+                      <button className="sandbox-btn-run" style={{ fontSize: '0.85rem', padding: '10px 18px' }} onClick={() => runPracticeCode(activeHint.id)}>⚡ Run Code</button>
+                      <button className="sandbox-btn-verify" style={{ fontSize: '0.85rem', padding: '10px 18px' }} onClick={() => verifyPracticeSolution(activeHint.id)}>🚀 Verify Solution</button>
+                    </div>
+                  </div>
+                  <div className="sandbox-console" style={{ maxHeight: '340px', minHeight: '340px', backgroundColor: '#070a13' }}>
+                    <span className="sandbox-console-header" style={{ color: '#94a3b8', fontSize: '0.78rem' }}>Console Output</span>
+                    <pre className="sandbox-console-output" style={{ color: '#cbd5e1', fontSize: '0.95rem', padding: '15px' }}>{sandboxOutputs[activeHint.id] || '// Press "Run Code" or "Verify Solution"...'}</pre>
+                  </div>
+                </div>
+              </div>
+
+              {/* Feedback Overlay */}
+              {feedbacks[activeHint.id] && (
+                <div className={`verification-result ${feedbacks[activeHint.id].success ? 'success' : 'error'}`} style={{ padding: '14px 18px', fontSize: '0.9rem' }}>
+                  {feedbacks[activeHint.id].success ? '✓' : '✗'} {feedbacks[activeHint.id].message}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Immersive 20 New Variable Coding Practices Section (Expanded and fit to screen size) */}
+      <section id="challenges-section" className="immersive-phase-start" style={{
+        backgroundColor: '#070a14',
+        borderTop: '1px solid rgba(255, 255, 255, 0.08)',
+        paddingTop: '80px',
+        paddingBottom: '80px'
+      }}>
+        <div className="immersive-phase-container" style={{ width: '95%', maxWidth: '1650px', margin: '0 auto' }}>
+          <span className="immersive-badge" style={{ background: 'linear-gradient(135deg, #3b82f6, #8b5cf6)' }}>
+            Coding Challenges
+          </span>
+          <h2 className="immersive-title" style={{ fontSize: '2.8rem', marginBottom: '16px' }}>
+            20 New Variables Challenges
+          </h2>
+          <p className="immersive-lead" style={{ fontSize: '1.1rem', color: '#94a3b8', marginBottom: '60px' }}>
+            Select an assignment on the left, write your code in the free blank editor on the right, and verify your answer.
+          </p>
+
+          <div className="responsive-workspace-grid">
+            {/* Left Column: 20 Challenges Names Only */}
+            <div style={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '12px',
+              maxHeight: '620px',
+              overflowY: 'auto',
+              paddingRight: '15px'
+            }}>
+              {challenges.map(c => {
+                const isActive = c.id === activeChallengeId;
+                return (
+                  <div
+                    key={c.id}
+                    onClick={() => handleSelectChallenge(c.id)}
+                    style={{
+                      background: isActive ? 'rgba(59, 130, 246, 0.12)' : 'rgba(255, 255, 255, 0.02)',
+                      border: isActive ? '1px solid #3b82f6' : '1px solid rgba(255, 255, 255, 0.05)',
+                      borderRadius: '14px',
+                      padding: '16px 20px',
+                      cursor: 'pointer',
+                      transition: 'all 0.2s ease',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '18px'
+                    }}
+                  >
+                    <span style={{
+                      fontFamily: 'Outfit, sans-serif',
+                      fontSize: '1.2rem',
+                      fontWeight: '800',
+                      color: isActive ? '#3b82f6' : '#475569',
+                      background: isActive ? 'rgba(59, 130, 246, 0.15)' : 'rgba(255, 255, 255, 0.03)',
+                      width: '38px',
+                      height: '38px',
+                      borderRadius: '10px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      flexShrink: 0
+                    }}>
+                      {c.id}
+                    </span>
+                    <div>
+                      <h4 style={{
+                        fontSize: '0.92rem',
+                        fontWeight: '700',
+                        color: isActive ? '#ffffff' : '#cbd5e1',
+                        margin: 0
+                      }}>
+                        {c.title}
+                      </h4>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Right Column: Free Blank practice_sandbox.js & Solution code viewer (Expanded Screen Space) */}
+            <div style={{
+              background: '#0f172a',
+              borderRadius: '24px',
+              border: '1px solid rgba(255, 255, 255, 0.08)',
+              padding: '40px',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '30px',
+              boxShadow: '0 30px 60px rgba(0, 0, 0, 0.4)'
+            }}>
+              <div>
+                <span style={{ fontSize: '0.8rem', color: '#60a5fa', fontWeight: '800', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                  Challenge {activeChallenge.id} of 20
+                </span>
+                <h3 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.8rem', fontWeight: '800', margin: '8px 0 12px 0', color: '#ffffff' }}>
+                  {activeChallenge.title}
+                </h3>
+                <p style={{ fontSize: '0.98rem', color: '#94a3b8', lineHeight: '1.6', margin: 0 }}>
+                  {activeChallenge.task}
+                </p>
+              </div>
+
+              {/* Free Blank practice_sandbox.js (Expanded Dimensions) */}
+              <div className="sandbox-section" style={{ border: '1px solid rgba(255, 255, 255, 0.08)' }}>
+                <div className="sandbox-topbar" style={{ backgroundColor: '#1e293b', borderBottom: '1px solid rgba(255, 255, 255, 0.05)' }}>
+                  <div className="sandbox-dots">
+                    <span className="sandbox-dot red"></span>
+                    <span className="sandbox-dot yellow"></span>
+                    <span className="sandbox-dot green"></span>
+                  </div>
+                  <span className="sandbox-title" style={{ color: '#94a3b8' }}>practice_sandbox.js</span>
+                </div>
+                <div className="sandbox-grid" style={{ minHeight: '340px', backgroundColor: '#0b0f19' }}>
+                  <div className="sandbox-editor-wrapper" style={{ borderRight: '1px solid rgba(255, 255, 255, 0.05)' }}>
+                    <textarea
+                      className="sandbox-textarea"
+                      value={challengeCode}
+                      onChange={(e) => setChallengeCode(e.target.value)}
+                      placeholder="// Write your code from scratch..."
+                      style={{ minHeight: '230px', color: '#cbd5e1', fontSize: '0.95rem' }}
+                      spellCheck="false"
+                    />
+                    <div className="sandbox-actions-row" style={{ padding: '14px 20px' }}>
+                      <button className="sandbox-btn-run" style={{ fontSize: '0.85rem', padding: '10px 18px' }} onClick={runChallengeCode}>⚡ Run Code</button>
+                      <button className="sandbox-btn-verify" style={{ fontSize: '0.85rem', padding: '10px 18px' }} onClick={verifyChallengeSolution}>🚀 Verify Solution</button>
+                    </div>
+                  </div>
+                  <div className="sandbox-console" style={{ maxHeight: '340px', minHeight: '340px', backgroundColor: '#070a13' }}>
+                    <span className="sandbox-console-header" style={{ color: '#94a3b8', fontSize: '0.78rem' }}>Console Output</span>
+                    <pre className="sandbox-console-output" style={{ color: '#cbd5e1', fontSize: '0.95rem', padding: '15px' }}>{challengeOutput}</pre>
+                  </div>
+                </div>
+              </div>
+
+              {/* Verification feedbacks */}
+              {challengeFeedback && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
+                  <div className={`verification-result ${challengeFeedback.success ? 'success' : 'error'}`} style={{ padding: '14px 18px', fontSize: '0.9rem' }}>
+                    {challengeFeedback.success ? '✓' : '✗'} {challengeFeedback.message}
+                  </div>
+                </div>
+              )}
+
+              {/* Reveal Solution Code Button & Panel */}
+              <div style={{ borderTop: '1px solid rgba(255, 255, 255, 0.05)', paddingTop: '20px' }}>
+                <button
+                  onClick={() => setShowChallengeSolution(!showChallengeSolution)}
+                  style={{
+                    background: 'rgba(255, 255, 255, 0.05)',
+                    border: '1px solid rgba(255, 255, 255, 0.1)',
+                    borderRadius: '8px',
+                    color: '#ffffff',
+                    padding: '10px 18px',
+                    fontSize: '0.82rem',
+                    cursor: 'pointer',
+                    fontWeight: '600'
+                  }}
+                >
+                  {showChallengeSolution ? 'Hide Solution Code' : '💡 Reveal Solution Code'}
+                </button>
+
+                {showChallengeSolution && (
+                  <div style={{
+                    marginTop: '15px',
+                    backgroundColor: '#070a13',
+                    border: '1px solid rgba(255, 255, 255, 0.05)',
+                    borderRadius: '12px',
+                    padding: '20px'
+                  }}>
+                    <span style={{ fontSize: '0.72rem', color: '#10b981', fontWeight: '800', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Correct Programming Code:</span>
+                    <pre style={{
+                      margin: '10px 0 0 0',
+                      fontFamily: '"Fira Code", monospace',
+                      fontSize: '0.92rem',
+                      color: '#34d399',
+                      overflowX: 'auto',
+                      lineHeight: '1.4'
+                    }}>
+                      {activeChallenge.correctCode}
+                    </pre>
+                  </div>
+                )}
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
